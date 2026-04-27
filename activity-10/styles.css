@@ -1,0 +1,224 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap');
+
+/* ── Variables ─────────────────────────────────────────── */
+:root {
+  --bg:        #0a0a0f;
+  --surface:   #12121c;
+  --border:    #2a2a45;
+  --glow-x:    #ff4d6d;
+  --glow-o:    #00e5ff;
+  --accent:    #ffe600;
+  --text:      #e8e8f0;
+  --muted:     #5a5a7a;
+  --cell-size: 110px;
+  --gap:       6px;
+  --radius:    6px;
+}
+
+/* ── Reset / Base ───────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Share Tech Mono', monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 40px 16px 60px;
+  /* scanline overlay */
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.18) 0px,
+      rgba(0,0,0,0.18) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+/* ── Heading ────────────────────────────────────────────── */
+h1 {
+  font-family: 'Press Start 2P', cursive;
+  font-size: clamp(0.7rem, 2.5vw, 1.1rem);
+  color: var(--accent);
+  text-align: center;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+  text-shadow: 0 0 12px rgba(255,230,0,0.6), 0 0 30px rgba(255,230,0,0.25);
+}
+
+/* ── Console hint ───────────────────────────────────────── */
+.console-hint {
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-bottom: 36px;
+  letter-spacing: 0.05em;
+}
+
+/* ── Game Container ─────────────────────────────────────── */
+.game-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+/* ── Board ──────────────────────────────────────────────── */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, var(--cell-size));
+  grid-template-rows:    repeat(3, var(--cell-size));
+  gap: var(--gap);
+  padding: var(--gap);
+  background: var(--border);
+  border-radius: var(--radius);
+  box-shadow:
+    0 0 0 2px var(--border),
+    0 0 40px rgba(0,229,255,0.07),
+    0 8px 40px rgba(0,0,0,0.7);
+}
+
+/* ── Cell ───────────────────────────────────────────────── */
+.cell {
+  background: var(--surface);
+  border-radius: calc(var(--radius) - 2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Press Start 2P', cursive;
+  font-size: 2.4rem;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.15s, box-shadow 0.15s;
+  user-select: none;
+}
+
+/* pixel-flicker pseudo-element */
+.cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* hover – only on empty cells */
+.cell:not(.x):not(.o):hover {
+  background: #1a1a2e;
+  box-shadow: inset 0 0 18px rgba(255,230,0,0.08);
+  cursor: pointer;
+}
+
+/* X symbol */
+.cell.x {
+  color: var(--glow-x);
+  text-shadow:
+    0 0 8px  var(--glow-x),
+    0 0 24px rgba(255,77,109,0.5);
+  cursor: default;
+}
+.cell.x::before { content: 'X'; }
+
+/* O symbol */
+.cell.o {
+  color: var(--glow-o);
+  text-shadow:
+    0 0 8px  var(--glow-o),
+    0 0 24px rgba(0,229,255,0.5);
+  cursor: default;
+}
+.cell.o::before { content: 'O'; }
+
+/* winning cell highlight */
+.cell.winner {
+  background: #1c1c30;
+  animation: pulse-win 0.8s ease-in-out infinite alternate;
+}
+.cell.x.winner { box-shadow: inset 0 0 30px rgba(255,77,109,0.35); }
+.cell.o.winner { box-shadow: inset 0 0 30px rgba(0,229,255,0.35); }
+
+@keyframes pulse-win {
+  from { filter: brightness(1); }
+  to   { filter: brightness(1.4); }
+}
+
+/* place animation */
+@keyframes pop-in {
+  0%   { transform: scale(0.4); opacity: 0; }
+  70%  { transform: scale(1.15); }
+  100% { transform: scale(1);   opacity: 1; }
+}
+.cell.x::before,
+.cell.o::before {
+  animation: pop-in 0.22s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+/* ── Status ─────────────────────────────────────────────── */
+.status {
+  font-family: 'Press Start 2P', cursive;
+  font-size: clamp(0.55rem, 1.8vw, 0.8rem);
+  color: var(--text);
+  text-align: center;
+  letter-spacing: 0.06em;
+  min-height: 2.4em;
+  transition: color 0.3s;
+}
+
+.status.turn-x  { color: var(--glow-x); text-shadow: 0 0 10px rgba(255,77,109,0.5); }
+.status.turn-o  { color: var(--glow-o); text-shadow: 0 0 10px rgba(0,229,255,0.5); }
+.status.win     { color: var(--accent); text-shadow: 0 0 14px rgba(255,230,0,0.6); }
+.status.draw    { color: var(--muted); }
+
+/* ── New Game Button ────────────────────────────────────── */
+.btn-new-game {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  color: var(--bg);
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius);
+  padding: 14px 28px;
+  cursor: pointer;
+  position: relative;
+  box-shadow:
+    0 4px 0 #a89800,
+    0 6px 20px rgba(255,230,0,0.25);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.btn-new-game:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 #a89800,
+    0 10px 28px rgba(255,230,0,0.35);
+}
+
+.btn-new-game:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 #a89800,
+    0 3px 10px rgba(255,230,0,0.2);
+}
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 400px) {
+  :root {
+    --cell-size: 88px;
+    --gap: 5px;
+  }
+
+  .cell { font-size: 1.9rem; }
+}
+
+@media (max-width: 320px) {
+  :root {
+    --cell-size: 74px;
+    --gap: 4px;
+  }
+  .cell { font-size: 1.6rem; }
+}
